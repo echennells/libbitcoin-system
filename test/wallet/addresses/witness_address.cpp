@@ -1082,6 +1082,23 @@ BC_AUTO_TEST_CASE(witness_address__bip173__invalid_address10__payload_too_short)
     BC_REQUIRE(witness_address::parse_address(out1, out2, out3, "bc1gmk9yu") == result::payload_too_short);
 }
 
+// Zero padding of more than four bits (bip173 valid address1, one more group).
+BC_AUTO_TEST_CASE(witness_address__parse_address__version0_zero_padding_more_than_four_bits__program_invalid)
+{
+    const std::string address{ "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kqkhhp9x" };
+    BC_REQUIRE(witness_address::parse_address(out1, out2, out3, address) == result::program_invalid);
+    BC_REQUIRE(witness_address::parse_address(out1, out2, out3, address, true) == result::program_invalid);
+    BC_REQUIRE(!witness_address(address));
+}
+
+// Zero padding of more than four bits (bip173 invalid address8 as bech32m).
+BC_AUTO_TEST_CASE(witness_address__parse_address__version2_zero_padding_more_than_four_bits__program_invalid)
+{
+    const std::string address{ "bc1zw508d6qejxtdg4y5r3zarvaryvq37eag7" };
+    BC_REQUIRE(witness_address::parse_address(out1, out2, out3, address) == result::program_invalid);
+    BC_REQUIRE(!witness_address(address));
+}
+
 
 BC_AUTO_TEST_CASE(witness_address__script__invalid__empty)
 {

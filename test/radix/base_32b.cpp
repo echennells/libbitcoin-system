@@ -235,4 +235,13 @@ BC_AUTO_TEST_CASE(base_32b__base32b_pack__vector5__expected)
     BC_REQUIRE_EQUAL(base32b_pack(unpacked), expected);
 }
 
+// Zero padding of more than four bits is not base32b_unpack encoding.
+BC_AUTO_TEST_CASE(base_32b__base32b_pack__zero_pad_more_than_four_bits__empty)
+{
+    // [11111][111xx][xxxxx]=>
+    // [11111111][xxxxxxxp]
+    const base32b_chunk unpacked{ 0x1f, 0x1c, 0x00 };
+    BC_REQUIRE(base32b_pack(unpacked).empty());
+}
+
 BC_AUTO_TEST_SUITE_END()
