@@ -152,6 +152,11 @@ private:
         hash_digest amounts;
         hash_digest scripts;
     } only_cache;
+    typedef struct
+    {
+        uint32_t index;
+        hash_digest output;
+    } output_cache;
 
     // witness commitment
     static constexpr size_t reserved_pattern_size = 2;
@@ -178,6 +183,7 @@ private:
     void set_x1_base_hash() const NOEXCEPT;
     void set_x2_base_hash() const NOEXCEPT;
     void set_v1_only_hash() const NOEXCEPT;
+    void set_v1_output_hash(uint32_t index) const NOEXCEPT;
 
     hash_digest x1_base_hash_points() const NOEXCEPT;
     hash_digest x1_base_hash_sequences() const NOEXCEPT;
@@ -190,6 +196,7 @@ private:
     const hash_digest& single_hash_scripts() const NOEXCEPT;
     const hash_digest& single_hash_sequences() const NOEXCEPT;
     const hash_digest& single_hash_outputs() const NOEXCEPT;
+    const hash_digest& single_hash_output(uint32_t index) const NOEXCEPT;
 
     const hash_digest& double_hash_points() const NOEXCEPT;
     const hash_digest& double_hash_sequences() const NOEXCEPT;
@@ -266,6 +273,7 @@ private:
     mutable std::shared_ptr<base_cache> x1_base_cache_{};
     mutable std::shared_ptr<base_cache> x2_base_cache_{};
     mutable std::shared_ptr<only_cache> v1_only_cache_{};
+    mutable std::shared_ptr<output_cache> v1_output_cache_{};
 };
 
 using transactions = std::vector<transaction>;

@@ -1043,6 +1043,32 @@ BC_AUTO_TEST_CASE(block_view__signature_hash__taproot_annex__expected)
     BC_REQUIRE_EQUAL(sighash, base16_array("9fb32c97a5759be053aebb881726cc0904ba93b6e85f1e3428ae9d78ec3c8044"));
 }
 
+BC_AUTO_TEST_CASE(block_view__signature_hash__taproot_single_interleaved_inputs__cache_invariant)
+{
+    const context ctx{ bip341_flags, 0, 0, 100, 0, 0, 0 };
+    chain::view::block view{ view_block_data({ view_coinbase(), transaction{ bip341_tx_data, true } }), true };
+    BC_REQUIRE_EQUAL(view.populate(ctx, view_prevouts_data(bip341_prevouts)), error::block_success);
+
+    const auto& tx = view.views().back();
+    const hash_cptr tapleaf{};
+
+    hash_digest first1{};
+    BC_REQUIRE(tx.signature_hash(first1, tx.input_at(0), {}, 51, tapleaf, script_version::taproot, coverage::hash_single, bip341_flags));
+    BC_REQUIRE_EQUAL(first1, base16_array("a6bcccd50f18609f04bfa44adde9c5383d3775725a67eb50fd2b6460afa46777"));
+
+    hash_digest second1{};
+    BC_REQUIRE(tx.signature_hash(second1, tx.input_at(1), {}, 52, tapleaf, script_version::taproot, coverage::hash_single, bip341_flags));
+    BC_REQUIRE_EQUAL(second1, base16_array("42d0aff18d5ec7daac9c94332c01d8ba298f6d89f1a7d5381c80cc684c6baf1d"));
+
+    hash_digest second2{};
+    BC_REQUIRE(tx.signature_hash(second2, tx.input_at(1), {}, 52, tapleaf, script_version::taproot, coverage::hash_single, bip341_flags));
+    BC_REQUIRE_EQUAL(second2, second1);
+
+    hash_digest first2{};
+    BC_REQUIRE(tx.signature_hash(first2, tx.input_at(0), {}, 51, tapleaf, script_version::taproot, coverage::hash_single, bip341_flags));
+    BC_REQUIRE_EQUAL(first2, first1);
+}
+
 // check(context) [bip325]
 // ----------------------------------------------------------------------------
 
