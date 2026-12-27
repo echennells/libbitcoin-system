@@ -131,7 +131,7 @@ bool transaction::version1_sighash(hash_digest& out,
 
     if (annex)
     {
-        sink.write_bytes(annex.hash(true));
+        sink.write_bytes(annex.get_hash());
     }
 
     if (single)

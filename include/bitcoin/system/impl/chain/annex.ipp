@@ -87,6 +87,19 @@ inline const hash_digest annex::hash(bool prefix) const NOEXCEPT
     return out;
 }
 
+BC_PUSH_WARNING(NO_THROW_IN_NOEXCEPT)
+
+// NOT THREAD SAFE
+inline const hash_digest& annex::get_hash() const NOEXCEPT
+{
+    if (!cache_)
+        cache_ = std::make_shared<const hash_digest>(hash(true));
+
+    return *cache_;
+}
+
+BC_POP_WARNING()
+
 // static
 constexpr bool annex::is_annex_pattern(const chunk_cptrs& stack) NOEXCEPT
 {

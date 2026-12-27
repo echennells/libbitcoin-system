@@ -1012,6 +1012,37 @@ BC_AUTO_TEST_CASE(block_view__signature_hash__bip143_p2wpkh__matches_transaction
     }
 }
 
+// signature_hash (version 1) [bip341]
+// ----------------------------------------------------------------------------
+
+// Two p2tr inputs, each with annex, and two outputs.
+static const auto bip341_tx_data = base16_chunk("0200000000010201000000000000000000000000000000000000000000000000000000000000000000000000ffffffff02000000000000000000000000000000000000000000000000000000000000000100000000feffffff02290000000000000001512a0000000000000001520201010350aabb0201020450ccddee00000000");
+static const script bip341_script0(base16_chunk("51201111111111111111111111111111111111111111111111111111111111111111"), false);
+static const script bip341_script1(base16_chunk("51202222222222222222222222222222222222222222222222222222222222222222"), false);
+static const outputs bip341_prevouts
+{
+    { 51, bip341_script0 },
+    { 52, bip341_script1 }
+};
+
+constexpr auto bip341_flags = flags::bip141_rule | flags::bip143_rule |
+    flags::bip341_rule | flags::bip342_rule;
+
+BC_AUTO_TEST_CASE(block_view__signature_hash__taproot_annex__expected)
+{
+    const context ctx{ bip341_flags, 0, 0, 100, 0, 0, 0 };
+    chain::view::block view{ view_block_data({ view_coinbase(), transaction{ bip341_tx_data, true } }), true };
+    BC_REQUIRE_EQUAL(view.populate(ctx, view_prevouts_data(bip341_prevouts)), error::block_success);
+
+    const auto& tx = view.views().back();
+    const hash_cptr tapleaf{};
+    hash_digest sighash{};
+    BC_REQUIRE(tx.signature_hash(sighash, tx.input_at(0), {}, 51, tapleaf, script_version::taproot, coverage::hash_default, bip341_flags));
+    BC_REQUIRE_EQUAL(sighash, base16_array("3021dfb367fe8dea07f62b0da9d586c88e049ab7d4410f2b3dcd6d1b7fecbf28"));
+    BC_REQUIRE(tx.signature_hash(sighash, tx.input_at(1), {}, 52, tapleaf, script_version::taproot, coverage::hash_default, bip341_flags));
+    BC_REQUIRE_EQUAL(sighash, base16_array("9fb32c97a5759be053aebb881726cc0904ba93b6e85f1e3428ae9d78ec3c8044"));
+}
+
 // check(context) [bip325]
 // ----------------------------------------------------------------------------
 

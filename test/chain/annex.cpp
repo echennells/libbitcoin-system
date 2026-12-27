@@ -122,6 +122,20 @@ BC_AUTO_TEST_CASE(annex__hash__unprefixed__expected)
     BC_REQUIRE_EQUAL(instance.hash(false), base16_array("d978efba3e41ea9d2c9073fc50b3ed18048e85bbd32ad19594f3ef2ea7a5c58b"));
 }
 
+// get_hash
+
+BC_AUTO_TEST_CASE(annex__get_hash__always__prefixed_hash)
+{
+    const annex instance{ to_shared(base16_chunk("500102")) };
+    BC_REQUIRE_EQUAL(instance.get_hash(), base16_array("d9b98f9023fc72b2c7191a75e1a1c4e6a8c0eff81051f173582cc21da52285e0"));
+}
+
+BC_AUTO_TEST_CASE(annex__get_hash__repeated__cached)
+{
+    const annex instance{ to_shared(base16_chunk("500102")) };
+    BC_REQUIRE_EQUAL(&instance.get_hash(), &instance.get_hash());
+}
+
 // A stack that does not match the annex pattern yields no data.
 BC_AUTO_TEST_CASE(annex__data__default__empty)
 {
