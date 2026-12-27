@@ -373,12 +373,13 @@ bool transaction::version1_sighash(hash_digest& out,
 
     if (annex)
     {
-        sink.write_bytes(annex.hash(true));
+        sink.write_bytes(annex.get_hash());
     }
 
     if (single)
     {
-        sink.write_bytes(output_at(input_index(input)).hash());
+        // Hash is cached for use with each single sigop in the same script.
+        sink.write_bytes(single_hash_output(input_index(input)));
     }
 
     if (tapleaf)
@@ -488,6 +489,16 @@ void transaction::set_v1_only_hash() const NOEXCEPT
         );
 }
 
+void transaction::set_v1_output_hash(uint32_t index) const NOEXCEPT
+{
+    if (!v1_output_cache_ || v1_output_cache_->index != index)
+        v1_output_cache_ = std::make_shared<output_cache>
+        (
+            index,
+            output_at(index).hash()
+        );
+}
+
 BC_POP_WARNING()
 
 const hash_digest& transaction::single_hash_points() const NOEXCEPT
@@ -518,6 +529,13 @@ const hash_digest& transaction::single_hash_scripts() const NOEXCEPT
 {
     set_v1_only_hash();
     return v1_only_cache_->scripts;
+}
+
+const hash_digest& transaction::single_hash_output(
+    uint32_t index) const NOEXCEPT
+{
+    set_v1_output_hash(index);
+    return v1_output_cache_->output;
 }
 
 const hash_digest& transaction::double_hash_points() const NOEXCEPT

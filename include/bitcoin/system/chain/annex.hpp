@@ -45,6 +45,12 @@ public:
     /// The stack adheres to the annex pattern [bip341].
     static constexpr bool is_annex_pattern(const chunk_cptrs& stack) NOEXCEPT;
 
+    /// Cache setters/getters, not thread safe.
+    /// -----------------------------------------------------------------------
+
+    /// Prefixed hash [bip341].
+    inline const hash_digest& get_hash() const NOEXCEPT;
+
 protected:
     static inline chunk_cptr from_stack(const chunk_cptrs& stack) NOEXCEPT;
 
@@ -52,6 +58,9 @@ private:
     static inline const data_chunk& empty_annex() NOEXCEPT;
 
     chunk_cptr data_;
+
+    // Signature hash caching (taproot).
+    mutable std::shared_ptr<const hash_digest> cache_{};
 };
 
 } // namespace chain
